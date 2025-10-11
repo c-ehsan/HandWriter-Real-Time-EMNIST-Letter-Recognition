@@ -33,7 +33,7 @@ Users can **draw letters with their mouse**, and the model predicts them live or
 ---
 
 ## 🖼️ Demo
-(Add GIF or screenshot here)
+![Demo](demo.gif)
 
 ---
 

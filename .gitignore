@@ -3,6 +3,10 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+
+#models path
+
+models/
 #kaggle_path
 .kaggle/
 #venv 

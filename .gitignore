@@ -3,7 +3,8 @@ __pycache__/
 *.py[codz]
 *$py.class
 
-
+#kaggle_path
+.kaggle/
 #venv 
 sklearn_env/
 

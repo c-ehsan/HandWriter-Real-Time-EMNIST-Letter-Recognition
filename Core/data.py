@@ -1,49 +1,95 @@
 #import libraries and create global variables
-#With sklearn
-# MLPClassifier(
-#     hidden_layer_sizes=(3,3),
-#     activation="relu",
-#     solver="adam",
-#     learning_rate=0.001,
-#     beta_1=0.9,
-#     beta_2=0.999,
-#     alpha=0.0001,
-#     batch_size=250,
-#     max_iter=100,
-#     n_iter_no_change=10,
-#     early_stopping=True,
-#     warm_start=True,
-#     epsilon=0.000000001,
-#     validation_fraction=0.1,
-#     verbose=True,
-# )
+
 import numpy as np 
-from keras.datasets import mnist
-from keras.utils import to_categorical
+from sklearn.model_selection import train_test_split
+from .config import DataLoader
+import matplotlib.pyplot as plt
+import pandas as pd
 class LoadData:
+    CLASS_NAMES=(
+        [str(i) for i in range(10)]
+        +[chr(i) for i in range(ord("A"),ord("Z")+1)]
+    )
+
+
+
     def __init__(self):
-        self.x_train=None
-        self.x_test=None
-        self.y_train=None
-        self.y_test=None
- 
+        data=DataLoader.load_data()
+        self.df=pd.read_csv(data["Dataset_path"])
 
 
 
-    def load_data(self):
-        (self.x_train,self.y_test) , (self.x_test,self.y_test)=mnist.load_data()
 
-        x_train=self.x_train/255.0
-        x_test=self.x_test/255.0 
-        y_train=to_categorical(self.y_train)
-        y_test=to_categorical(self.y_test)
-        return (x_train ,y_train) , (x_test , y_test)
+    def split_dataset(self,images,labels):
 
+        x_train,x_test,y_train,y_test=train_test_split(
+            images,
+            labels,
+            test_size=0.3,
+            random_state=42,
+            stratify=labels)
+
+        return (x_train,y_train) , (x_test,y_test)
     
 
 
+    def preprocess(self,images,labels):
+        #reshape
+        images = images.reshape(-1,28,28)
+
+        #transpose
+        images=np.transpose(images,(0,2,1))
+
+        #reshape
+        images=images.reshape(-1,784)
+
+        #normalize data
+        
+        images=images.astype(np.float32)/255.0
+
+        #Keep labels as integer values
+        labels=labels.astype(np.int64)
+
+        return images , labels
+
+    def load_data(self):
+        #Load EMNIST ByClass
+        x=self.df.drop("0",axis=1).values
+        y=self.df["0"].values
 
 
-loader=LoadData()
-data=loader.data_loader()
-print(data)
+
+        #preprocess
+        x , y = self.preprocess(x,y)
+
+
+
+
+        #split data
+        (self.x_train, self.y_train), (self.x_test, self.y_test)=self.split_dataset(images=(x),labels=(y))
+
+
+        
+
+        return (self.x_train, self.y_train), (self.x_test, self.y_test)
+
+
+    def display_data_sample(self):
+
+
+        plt.figure(figsize=(10,6))
+
+        for i in range(10):
+            plt.subplot(2,5,i+1)
+            plt.imshow(self.x_test[i].reshape(28,28),cmap="gray")
+            plt.title(f"True_data: {chr(self.y_test[i]+65)}")
+            plt.axis("off")
+            plt.tight_layout()
+        plt.show()
+
+
+
+
+
+
+

@@ -3,15 +3,13 @@ from sklearn.neural_network import MLPClassifier
 from Core.data import LoadData
 from sklearn.metrics import accuracy_score , mean_squared_error , mean_absolute_error,log_loss,roc_curve,roc_auc_score,confusion_matrix,precision_recall_curve,auc
 import matplotlib.pyplot as plt 
-from sklearn.model_selection import train_test_split
 import numpy as np
 import copy
 import joblib
 import os 
 from pathlib import Path
 from Core.data import LoadData
-import seaborn as sns 
-from sklearn.preprocessing import label_binarize
+
 
 
 #Model
@@ -19,7 +17,8 @@ class Model:
     """this model wrapped by scikit-learn"""
     def __init__(self):
         loader=LoadData()
-        (self.x_train,self.y_train),(self.x_test,self.y_test)=loader.load_data()
+        (self.x_train,self.y_train),(self.x_val,self.y_val)=loader.load_data()
+        
         
 
 
@@ -61,7 +60,7 @@ class Model:
         best_model = None
         best_epoch = 0
 
-        patience = 10
+        patience = 20
         counter = 0
 
         min_delta = 0.0001
@@ -80,18 +79,18 @@ class Model:
 
             # Predictions
             train_probs = self.model.predict_proba(self.x_train)
-            val_probs = self.model.predict_proba(self.x_test)
+            val_probs = self.model.predict_proba(self.x_val)
 
             train_pred = self.model.classes_[np.argmax(train_probs, axis=1)]
             val_pred = self.model.classes_[np.argmax(val_probs, axis=1)]
 
             # Accuracy
             train_acc = accuracy_score(self.y_train, train_pred)
-            val_acc = accuracy_score(self.y_test, val_pred)
+            val_acc = accuracy_score(self.y_val, val_pred)
 
             # Loss
             train_loss = log_loss(self.y_train, train_probs, labels=classes)
-            val_loss = log_loss(self.y_test, val_probs, labels=classes)
+            val_loss = log_loss(self.y_val, val_probs, labels=classes)
 
             #implement early_stopping and copy best model
 
@@ -110,6 +109,16 @@ class Model:
                 f"Patience: {counter}/{patience}"
             )
 
+
+            print(
+                f"Epoch {epoch + 1}/{epochs} | "
+                f"Train Acc: {train_acc:.4f} | "
+                f"Val Acc: {val_acc:.4f} | "
+                f"Train Loss: {train_loss:.4f} | "
+                f"Val Loss: {val_loss:.4f}"
+            )
+
+
             if counter>=patience:
                 print("Early Stopping Triggered!")
                 break
@@ -122,34 +131,43 @@ class Model:
             self.train_loss.append(train_loss)
             self.val_loss.append(val_loss)
 
+        #Restore the best model
+        self.best_model=best_model
+        self.best_epoch=best_epoch
+        self.model=self.best_model
 
-            self.best_model=best_model
-            self.best_epoch=best_epoch
-
-
-
-            print(
-                f"Epoch {epoch + 1}/{epochs} | "
-                f"Train Acc: {train_acc:.4f} | "
-                f"Val Acc: {val_acc:.4f} | "
-                f"Train Loss: {train_loss:.4f} | "
-                f"Val Loss: {val_loss:.4f}"
-            )
-
-
+        #History of model training 
+        self.history={
+                "train_loss": self.train_loss,
+                "val_loss": self.val_loss,
+                "train_accuracy": self.train_accuracy,
+                "val_accuracy": self.val_accuracy,
+                "best_epoch": self.best_epoch
+        }
 
 
-    def save_best_model(self,save_path:str="models"):
+
+
+
+
+
+
+
+    def save_best_model_and_history(self,save_path:str="models"):
 
         os.makedirs(save_path,exist_ok=True)
         self.best_model_path=Path(save_path) / "best_model.pkl"
+        self.history_path=Path(save_path)/"model_training_history.pkl"
+        #for model
         joblib.dump(self.best_model, self.best_model_path)
+        #for history
+        joblib.dump(self.history,self.history_path)
+
+
         
-
         print(f"Model saved successfully: {self.best_model_path}")
+        print("Model history Saved successfuly:","models/model_training_history.pkl")
 
-    def load_best_model(self,model_path:str):
-        return joblib.load(model_path)
 
     
     
@@ -261,13 +279,13 @@ if __name__=="__main__":
     model = Model()
 
     model.train(
-        hidden_layer_sizes=(128, 64),
+        hidden_layer_sizes=(64,32),
         activation="relu",
         solver="adam",
-        learning_rate_init=0.001,
-        epochs=120,
+        learning_rate_init=0.0001,
+        epochs=200,
         batch_size=250,
-        alpha=0.001,
+        alpha=0.01,
         beta_1=0.9,
         beta_2=0.999,
         epsilon=1e-8,
@@ -290,6 +308,5 @@ if __name__=="__main__":
 
 
 
-    model.save_best_model()
+    model.save_best_model_and_history()
     model.visualize()
-    model.evaluator()

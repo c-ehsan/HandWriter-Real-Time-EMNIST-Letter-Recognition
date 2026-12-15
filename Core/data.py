@@ -7,8 +7,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 class LoadData:
     CLASS_NAMES=(
-        [str(i) for i in range(10)]
-        +[chr(i) for i in range(ord("A"),ord("Z")+1)]
+        [chr(i) for i in range(ord("A"),ord("Z")+1)]
     )
 
 
@@ -16,6 +15,10 @@ class LoadData:
     def __init__(self):
         data=DataLoader.load_data()
         self.df=pd.read_csv(data["Dataset_path"])
+        print("\nClass distribution:")
+
+
+
 
 
 
@@ -69,6 +72,10 @@ class LoadData:
         (self.x_train, self.y_train), (self.x_test, self.y_test)=self.split_dataset(images=(x),labels=(y))
 
 
+
+
+
+
         
 
         return (self.x_train, self.y_train), (self.x_test, self.y_test)
@@ -79,17 +86,16 @@ class LoadData:
 
         plt.figure(figsize=(10,6))
 
-        for i in range(10):
-            plt.subplot(2,5,i+1)
+        for i in range(20):
+            plt.subplot(5,4,i+1)
             plt.imshow(self.x_test[i].reshape(28,28),cmap="gray")
-            plt.title(f"True_data: {chr(self.y_test[i]+65)}")
+            plt.title(f"True_data: {self.CLASS_NAMES[self.y_test[i]]}")
             plt.axis("off")
             plt.tight_layout()
         plt.show()
 
 
 
-
-
-
-
+data=LoadData()
+data.load_data()
+data.display_data_sample()

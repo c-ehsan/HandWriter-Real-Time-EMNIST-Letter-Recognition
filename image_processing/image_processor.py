@@ -6,10 +6,12 @@ import numpy as np
 class ImageProcessor:
     """this class prepare and proccess images for model inference."""
     def __init__(self,image):
-        self.image=image.copy()
 
         if self.image is None:
             raise ValueError("Image is not valid")
+
+        self.image=image.copy()
+
         
 
 
@@ -22,7 +24,7 @@ class ImageProcessor:
         if self.image.ndim==3:
             self.image=cv2.cvtColor(self.image,cv2.COLOR_BGR2GRAY)
 
-            return self
+        return self
 
 
 
@@ -83,7 +85,7 @@ class ImageAugmentation:
 
     def rotate(self,rotation:int):
         rotations={90:cv2.ROTATE_90_CLOCKWISE , 180:cv2.ROTATE_180}
-        self.image=cv2.rotate(self.image,rotateCode=rotations.get(rotation))
+        self.image=cv2.rotate(self.image,rotateCode=rotations[rotation])
         return self
 
 

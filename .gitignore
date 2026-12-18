@@ -4,6 +4,9 @@ __pycache__/
 *$py.class
 
 
+#Mac options 
+.DS_Store
+
 #models path
 
 models/

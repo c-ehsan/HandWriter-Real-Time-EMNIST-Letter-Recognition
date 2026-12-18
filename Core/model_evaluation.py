@@ -16,6 +16,8 @@ class Evaluation:
         self.model=joblib.load("models/best_model.pkl")
         self.history=joblib.load("models/model_training_history.pkl")
 
+        self.y_pred=self.model.predict(self.x_test)
+        self.y_proba=self.model.predict_proba(self.x_test)
         
         self.binarize_y()
 
@@ -24,9 +26,6 @@ class Evaluation:
         self.y_test_bin=label_binarize(self.y_test,classes=np.unique(self.y_test))
 
     def report_metrics_scores(self):
-        #Prediction
-        self.y_pred=self.model.predict(self.x_test)
-        self.y_proba=self.model.predict_proba(self.x_test)
         #metrics
         acc=accuracy_score(y_true=self.y_test , y_pred=self.y_pred)
         mse=mean_squared_error(y_true=self.y_test,y_pred=self.y_pred)
@@ -186,7 +185,7 @@ class Evaluation:
         sns.heatmap(cm,annot=True,fmt="d",cmap="Blues")
         plt.xlabel("Predicted")
         plt.ylabel("True")
-        plt.title("Confusion Matric")
+        plt.title("Confusion Matrix Test")
         plt.show()
         
 
@@ -207,5 +206,6 @@ class Evaluation:
 
     
 initializer=Evaluation()
+initializer.evaluate_model()
 print(initializer.report_metrics_scores())
 cm=initializer.final_evaluation()

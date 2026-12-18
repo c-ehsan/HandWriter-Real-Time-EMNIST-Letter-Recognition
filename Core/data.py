@@ -15,7 +15,6 @@ class LoadData:
     def __init__(self):
         data=DataLoader.load_data()
         self.df=pd.read_csv(data["Dataset_path"])
-        print("\nClass distribution:")
 
 
 
@@ -71,11 +70,6 @@ class LoadData:
         #split data
         (self.x_train, self.y_train), (self.x_test, self.y_test)=self.split_dataset(images=(x),labels=(y))
 
-
-
-
-
-
         
 
         return (self.x_train, self.y_train), (self.x_test, self.y_test)
@@ -95,7 +89,5 @@ class LoadData:
         plt.show()
 
 
-
 data=LoadData()
 data.load_data()
-data.display_data_sample()

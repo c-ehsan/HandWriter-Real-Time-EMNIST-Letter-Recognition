@@ -1,28 +1,29 @@
-import joblib
-import numpy as np
+#Schemas
+from pydantic import BaseModel , Field,ConfigDict
+from typing import Optional
+class PredictionRequest(BaseModel):
+    model_config=ConfigDict(extra="forbid")
+    #Min of the confidence_threshold that you want to model have
+    confidence_threshold:float=Field(
+        default=0.5,
+        ge=0.0,
+        le=1.0,
+        description="Minimum confidence threshold"
+    )
 
+class PredictionResponse(BaseModel):
+    predicted_class:int=Field(ge=0 , le=25)
+    predicted_character:Optional[str]=Field(
+        default=None,
+        min_length=1,
+        max_length=1
+    )
 
-class PredictionService:
-    def __init__(self,model_path:str):
-        self.model=joblib.load(model_path)
+    confidence:float=Field(
+        ge=0.0,
+        le=1.0
+    )
 
-        
-
-
-
-    def predict(self,image):
-        probailities=self.model.predict_proba(image)[0]
-        predicted_index=np.argmax(probailities)
-        predicted_class=self.model.classess_[predicted_index]
-        confidence=probailities[predicted_index]
-
-        return {
-            "predicted_class":predicted_class,
-            "confidence":confidence
-        }
-
-
-
-
+    accepted:bool=Field(default=True)
 
 

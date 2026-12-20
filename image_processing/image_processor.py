@@ -7,7 +7,7 @@ class ImageProcessor:
     """this class prepare and proccess images for model inference."""
     def __init__(self,image):
 
-        if self.image is None:
+        if image is None:
             raise ValueError("Image is not valid")
 
         self.image=image.copy()
@@ -89,7 +89,7 @@ class ImageAugmentation:
         return self
 
 
-    def add_noise(self,mean:int=0 ,std:int=50):
+    def add_noise(self,mean:int=0 ,std:int=10):
         noise=np.random.normal(mean, std, self.image.shape) 
         self.image=np.clip((noise+self.image),0,255).astype(np.uint8)
         return self
